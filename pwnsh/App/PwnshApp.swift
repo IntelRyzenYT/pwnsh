@@ -44,16 +44,24 @@ enum AccessResolver {
         }
 
         var handle: FileHandle = PosixFileHandle()
-        var note: String? = AppSettings.shared.terminalMode == .normal ? nil :
-            "method core not bridged in - reach limited to " +
-            "readable paths until the open-source exploit is integrated"
+        var note: String? = nil
 
-        if let activated = try? resolved.primary.activate() {
-            handle = activated
-            note = nil
-        } else if let fb = resolved.fallback, let activated = try? fb.activate() {
-            handle = activated
-            note = "primary method inactive - running on fallback \(fb.name)"
+        if AppSettings.shared.terminalMode != .normal {
+            do {
+                handle = try resolved.primary.activate()
+            } catch {
+                let primaryError = error.localizedDescription
+                if let fb = resolved.fallback {
+                    do {
+                        handle = try fb.activate()
+                        note = "\(resolved.primary.name) failed - using \(fb.name)"
+                    } catch {
+                        note = "\(resolved.primary.name): \(primaryError)"
+                    }
+                } else {
+                    note = "\(resolved.primary.name): \(primaryError)"
+                }
+            }
         }
 
         let factory = {
