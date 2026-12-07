@@ -62,6 +62,8 @@ Build for a real device (simulator doesnt have the sandbox behavior these exploi
 - [forcequitOS](https://github.com/forcequitOS) for bad_query
 - Tony Gorez + Vamshi Paili for CVE-2026-28995 research
 
+  Contributions and suggestions welcome :)
+
 ### license
 
 The pwnsh shell and UI code is provided as-is for educational and security research purposes
