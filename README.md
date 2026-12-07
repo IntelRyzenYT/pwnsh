@@ -3,15 +3,14 @@
 </p>
 
 <h1 align="center">pwnsh</h1>
-<p align="center">a jailed iOS terminal with filesystem access beyond the sandbox</p>
+<p align="center">A jailed iOS terminal with elevated permissions and certain filesystem access</p>
 
 ---
 
-pwnsh is a terminal emulator for iOS that uses published sandbox escape techniques to give you filesystem access outside the app container, all without a jailbreak on supported builds
+pwnsh is a terminal emulator for iOS that uses published sandbox escape techniques to give you filesystem access outside the app container, all without a jailbreak on supported builds of iOS.
+50+ commands, ssh, theming, and a security research toolbox for inspecting apps, binaries, and system services on-device
 
-it ships with a full shell, 50+ commands, tabbed sessions, ssh, theming, and a security research toolbox for inspecting apps, binaries, and system services on-device
-
-### how it works
+### How it works
 
 pwnsh integrates published open-source exploits that trick iOS into granting sandbox extensions for paths outside the app container, once consumed, normal file operations just work against those paths
 
@@ -24,14 +23,14 @@ pwnsh integrates published open-source exploits that trick iOS into granting san
 | MobileHouseArrest | signing identity trick | 26.0 - 27.0 | coming soon |
 | cache_redirect | research direction | tbd | coming soon |
 
-### features
+### Features
 
 - tabbed terminal with inline prompt and hardware keyboard support
 - worse_query and bad_query sandbox escapes for accessing /var/mobile and app containers
 - jailbreak detection for full filesystem access on jailbroken devices
 - ssh client built in (password auth, interactive PTY)
-- fastfetch / neofetch style system info
-- mach-o binary parser and entitlements viewer
+- fastfetch / neofetch system info
+- Mach-O binary parser and entitlements viewer
 - sandbox profile reader, xpc service lister, framework browser
 - filesystem snapshots and diffs
 - crash log viewer
@@ -39,9 +38,11 @@ pwnsh integrates published open-source exploits that trick iOS into granting san
 - alternate app icons
 - full ansi color support including 256-color and truecolor
 
-### building
+### Building
 
 you need xcode and [xcodegen](https://github.com/yonaskolb/XcodeGen)
+
+first, clone this repo then run:
 
 ```
 cd pwnsh
@@ -49,7 +50,11 @@ xcodegen generate
 open pwnsh.xcodeproj
 ```
 
-build for a real device (simulator doesnt have the sandbox behavior these exploits need) and sideload with altstore or sidestore
+Build for a real device (simulator doesnt have the sandbox behavior these exploits need) and sideload with altstore or sidestore)
+
+### download
+
+[download here](https://github.com/alolaxd/pwnsh/releases/tag/v1.0.0)
 
 ### credits
 
@@ -59,7 +64,7 @@ build for a real device (simulator doesnt have the sandbox behavior these exploi
 
 ### license
 
-the pwnsh shell and ui code is provided as-is for educational and security research purposes
+The pwnsh shell and UI code is provided as-is for educational and security research purposes
 
 worse_query and pathleak are licensed under GPL-3.0 by Taj C (forcequitOS)
 bad_query is by Taj C (forcequitOS)
