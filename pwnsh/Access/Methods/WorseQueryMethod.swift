@@ -29,26 +29,35 @@ struct WorseQueryMethod: AccessMethod {
         }
 
         guard let group = SigningIdentity.resolveAppGroup() else {
-            throw AccessError.activationFailed("no app group found in provisioning profile")
-        }
-        let altFlags = version.major == 26
-
-        let handle = worse_query("/var/mobile", group, altFlags, false)
-        guard handle >= 0 else {
-            let msg: String
-            switch handle {
-            case -1:   msg = "app group unavailable"
-            case -2:   msg = "failed to resolve containermanager functions"
-            case -3:   msg = "failed to create query"
-            case -4:   msg = "failed to create symlink"
-            case -5:   msg = "query rejected by containermanagerd"
-            case -6:   msg = "kernel refused sandbox extension"
-            case -255: msg = "target path doesn't exist"
-            default:   msg = "unknown error (\(handle))"
-            }
-            throw AccessError.activationFailed(msg)
+            throw AccessError.activationFailed("no app group in profile")
         }
 
-        return PosixFileHandle()
+        let attempts: [(Bool, Bool)] = [
+            (version.major == 26, false),
+            (version.major != 26, false),
+            (version.major == 26, true),
+            (version.major != 26, true),
+        ]
+
+        var lastError: Int64 = 0
+        for (altFlags, createDir) in attempts {
+            let handle = worse_query("/var/mobile", group, altFlags, createDir)
+            if handle >= 0 { return PosixFileHandle() }
+            lastError = handle
+            if handle == -1 || handle == -2 { break }
+        }
+
+        let detail: String
+        switch lastError {
+        case -1:   detail = "app group unavailable"
+        case -2:   detail = "failed to resolve containermanager functions"
+        case -3:   detail = "failed to create query"
+        case -4:   detail = "failed to create symlink"
+        case -5:   detail = "query rejected by containermanagerd"
+        case -6:   detail = "no sandbox token (iOS \(version), group: \(group))"
+        case -255: detail = "target path doesn't exist"
+        default:   detail = "error \(lastError)"
+        }
+        throw AccessError.activationFailed(detail)
     }
 }

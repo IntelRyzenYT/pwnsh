@@ -20,23 +20,21 @@ enum FastFetchCommands {
         let p = ctx.colorize ? "\u{001B}[38;5;219m" : ""
         let e = ctx.colorize ? ANSI.reset : ""
         return [
-            "\(g)                 'c.          \(e)",
-            "\(g)              ,xNMM.          \(e)",
-            "\(g)            .OMMMMo           \(e)",
-            "\(g)            OMMM0,            \(e)",
-            "\(g)  .;loddo:' loolloddol;.     \(e)",
-            "\(g)cKMMMMMMMMMMNWMMMMMMMMMM0:    \(e)",
-            "\(y).KMMMMMMMMMMMMMMMMMMMMMMMWd.  \(e)",
-            "\(y)XMMMMMMMMMMMMMMMMMMMMMMMMX.   \(e)",
-            "\(o);MMMMMMMMMMMMMMMMMMMMMMMMMM:  \(e)",
-            "\(o):MMMMMMMMMMMMMMMMMMMMMMMMMM:  \(e)",
-            "\(r).MMMMMMMMMMMMMMMMMMMMMMMMMMX. \(e)",
-            "\(r) kMMMMMMMMMMMMMMMMMMMMMMMMWd. \(e)",
-            "\(m) .XMMMMMMMMMMMMMMMMMMMMMMMMk  \(e)",
-            "\(m)  .XMMMMMMMMMMMMMMMMMMMMK.    \(e)",
-            "\(p)    kMMMMMMMMMMMMMMMMMMd.      \(e)",
-            "\(p)     ;KMMMMMWXXWMMMMMk.       \(e)",
-            "\(p)       .cooc,.    .,coo:.     \(e)",
+            "\(g)                ###\(e)",
+            "\(g)              #####\(e)",
+            "\(g)             ####\(e)",
+            "\(g)     #######    #########\(e)",
+            "\(g)   ##########################\(e)",
+            "\(y)  ##########################\(e)",
+            "\(y)  #######################\(e)",
+            "\(o)  ######################\(e)",
+            "\(o)  ######################\(e)",
+            "\(r)  #######################\(e)",
+            "\(r)   ##########################\(e)",
+            "\(m)    ##########################\(e)",
+            "\(m)     ########################\(e)",
+            "\(p)       ####################\(e)",
+            "\(p)         ########  ########\(e)",
         ]
     }
 
