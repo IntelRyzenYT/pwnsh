@@ -25,7 +25,9 @@ struct BadQueryMethod: AccessMethod {
             throw AccessError.unsupportedVersion(version)
         }
 
-        let group = "group.com.pwnsh.terminal"
+        guard let group = SigningIdentity.resolveAppGroup() else {
+            throw AccessError.activationFailed("no app group found in provisioning profile")
+        }
         let isGroup = version.major == 26
 
         var pathBytes = "/var/mobile".utf8CString.map { Int8($0) }

@@ -11,21 +11,34 @@ enum FastFetchCommands {
         ShellCommand(name: "neofetch", summary: "alias for fastfetch", handler: fastfetch)
     ]
 
-    private static let logo = [
-        "                 ###",
-        "               ####",
-        "               ###",
-        "       #######    #######",
-        "     ######################",
-        "    #####################",
-        "    ####################",
-        "    ####################",
-        "    #####################",
-        "     ######################",
-        "      ####################",
-        "        ################",
-        "          ###     ####",
-    ]
+    private static func coloredLogo(_ ctx: CommandContext) -> [String] {
+        let g = ctx.colorize ? ANSI.green : ""
+        let y = ctx.colorize ? ANSI.yellow : ""
+        let o = ctx.colorize ? "\u{001B}[38;5;208m" : ""
+        let r = ctx.colorize ? ANSI.red : ""
+        let m = ctx.colorize ? ANSI.magenta : ""
+        let p = ctx.colorize ? "\u{001B}[38;5;219m" : ""
+        let e = ctx.colorize ? ANSI.reset : ""
+        return [
+            "\(g)                 'c.          \(e)",
+            "\(g)              ,xNMM.          \(e)",
+            "\(g)            .OMMMMo           \(e)",
+            "\(g)            OMMM0,            \(e)",
+            "\(g)  .;loddo:' loolloddol;.     \(e)",
+            "\(g)cKMMMMMMMMMMNWMMMMMMMMMM0:    \(e)",
+            "\(y).KMMMMMMMMMMMMMMMMMMMMMMMWd.  \(e)",
+            "\(y)XMMMMMMMMMMMMMMMMMMMMMMMMX.   \(e)",
+            "\(o);MMMMMMMMMMMMMMMMMMMMMMMMMM:  \(e)",
+            "\(o):MMMMMMMMMMMMMMMMMMMMMMMMMM:  \(e)",
+            "\(r).MMMMMMMMMMMMMMMMMMMMMMMMMMX. \(e)",
+            "\(r) kMMMMMMMMMMMMMMMMMMMMMMMMWd. \(e)",
+            "\(m) .XMMMMMMMMMMMMMMMMMMMMMMMMk  \(e)",
+            "\(m)  .XMMMMMMMMMMMMMMMMMMMMK.    \(e)",
+            "\(p)    kMMMMMMMMMMMMMMMMMMd.      \(e)",
+            "\(p)     ;KMMMMMWXXWMMMMMk.       \(e)",
+            "\(p)       .cooc,.    .,coo:.     \(e)",
+        ]
+    }
 
     static func fastfetch(_ ctx: CommandContext) -> CommandResult {
         let user = ctx.env.get("USER").flatMap({ $0.isEmpty ? nil : $0 }) ?? "mobile"
@@ -54,14 +67,18 @@ enum FastFetchCommands {
             row("Commands", "\(ctx.session.engine.ordered.count)", ctx)
         ] + networkRows(ctx)
 
-        let columnWidth = 47
+        let logo = coloredLogo(ctx)
+        let columnWidth = 35
         var out = ""
         for index in 0..<max(logo.count, info.count) {
-            let plainLeft = index < logo.count ? logo[index] : ""
-            let left = ctx.colorize
-                ? ANSI.color(ANSI.green, plainLeft.padding(toLength: columnWidth,
-                                                           withPad: " ", startingAt: 0))
-                : plainLeft.padding(toLength: columnWidth, withPad: " ", startingAt: 0)
+            let left: String
+            if index < logo.count {
+                let plain = ANSI.strip(logo[index])
+                let pad = columnWidth - plain.count
+                left = logo[index] + (pad > 0 ? String(repeating: " ", count: pad) : "")
+            } else {
+                left = String(repeating: " ", count: columnWidth)
+            }
             let right = index < info.count ? info[index] : ""
             out += left + right + "\n"
         }
@@ -143,9 +160,7 @@ enum FastFetchCommands {
                 var sin = sockaddr_in()
                 memcpy(&sin, address, MemoryLayout<sockaddr_in>.size)
                 let ip = String(cString: inet_ntoa(sin.sin_addr))
-                if name.hasPrefix("utun") {
-                    result.append(("Tailscale", "\(name): \(ip)"))
-                } else if name == "en0" {
+                if name == "en0" {
                     result.append(("Wi-Fi", "\(name): \(ip)"))
                 }
             }

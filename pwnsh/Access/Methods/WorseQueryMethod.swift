@@ -28,7 +28,9 @@ struct WorseQueryMethod: AccessMethod {
             throw AccessError.unsupportedVersion(version)
         }
 
-        let group = "group.com.pwnsh.terminal"
+        guard let group = SigningIdentity.resolveAppGroup() else {
+            throw AccessError.activationFailed("no app group found in provisioning profile")
+        }
         let altFlags = version.major == 26
 
         let handle = worse_query("/var/mobile", group, altFlags, false)

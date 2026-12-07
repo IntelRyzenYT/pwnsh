@@ -31,6 +31,44 @@ enum SigningIdentity {
         return entitlements(ofBinaryAt: path)
     }
 
+    static func resolveAppGroup() -> String? {
+        if let group = appGroupFromProvisioningProfile() { return group }
+        if let group = appGroupFromBinaryEntitlements() { return group }
+        return nil
+    }
+
+    private static func appGroupFromProvisioningProfile() -> String? {
+        guard let path = Bundle.main.path(forResource: "embedded", ofType: "mobileprovision"),
+              let data = try? Data(contentsOf: URL(fileURLWithPath: path)) else {
+            return nil
+        }
+        guard let xmlStart = data.range(of: Data("<?xml".utf8)),
+              let xmlEnd = data.range(of: Data("</plist>".utf8)) else {
+            return nil
+        }
+        let plistData = data[xmlStart.lowerBound..<xmlEnd.upperBound]
+        guard let plist = try? PropertyListSerialization.propertyList(
+                from: Data(plistData), format: nil) as? [String: Any],
+              let ents = plist["Entitlements"] as? [String: Any],
+              let groups = ents["com.apple.security.application-groups"] as? [String],
+              let group = groups.first else {
+            return nil
+        }
+        return group
+    }
+
+    private static func appGroupFromBinaryEntitlements() -> String? {
+        guard let xml = ownEntitlements(),
+              let data = xml.data(using: .utf8),
+              let plist = try? PropertyListSerialization.propertyList(
+                from: data, format: nil) as? [String: Any],
+              let groups = plist["com.apple.security.application-groups"] as? [String],
+              let group = groups.first else {
+            return nil
+        }
+        return group
+    }
+
     private static func parseMachO(base: UnsafeRawPointer, size: Int) -> String? {
         guard let offset = codeSignatureOffset(base: base, size: size) else { return nil }
         return parseCodeSignature(base: base, size: size, offset: offset)
