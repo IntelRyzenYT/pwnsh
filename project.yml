@@ -1,0 +1,81 @@
+name: pwnsh
+options:
+  bundleIdPrefix: com.pwnsh
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+packages:
+  Citadel:
+    url: https://github.com/orlandos-nl/Citadel.git
+    exactVersion: "0.11.1"
+  swift-nio:
+    url: https://github.com/apple/swift-nio.git
+    from: "2.65.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    ARCHS: arm64
+    EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
+targets:
+  pwnsh:
+    type: application
+    platform: iOS
+    sources:
+      - path: pwnsh
+    dependencies:
+      - package: Citadel
+      - product: NIOCore
+        package: swift-nio
+    info:
+      path: pwnsh/App/Info.plist
+      properties:
+        CFBundleDisplayName: pwnsh
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UIViewControllerBasedStatusBarAppearance: false
+        UISupportedInterfaceOrientations:
+          [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad:
+          [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        CFBundleIcons:
+          CFBundleAlternateIcons:
+            AppIcon-Amber:
+              CFBundleIconFiles: [AppIcon-Amber]
+              UIPrerenderedIcon: false
+            AppIcon-Magenta:
+              CFBundleIconFiles: [AppIcon-Magenta]
+              UIPrerenderedIcon: false
+            AppIcon-Mono:
+              CFBundleIconFiles: [AppIcon-Mono]
+              UIPrerenderedIcon: false
+        CFBundleIcons~ipad:
+          CFBundleAlternateIcons:
+            AppIcon-Amber:
+              CFBundleIconFiles: [AppIcon-Amber]
+              UIPrerenderedIcon: false
+            AppIcon-Magenta:
+              CFBundleIconFiles: [AppIcon-Magenta]
+              UIPrerenderedIcon: false
+            AppIcon-Mono:
+              CFBundleIconFiles: [AppIcon-Mono]
+              UIPrerenderedIcon: false
+    entitlements:
+      path: pwnsh/pwnsh.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.pwnsh.terminal
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pwnsh.terminal
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_OBJC_BRIDGING_HEADER: pwnsh/Bridge/pwnsh-Bridging-Header.h
+        HEADER_SEARCH_PATHS: $(PROJECT_DIR)/pwnsh/Bridge
+        CLANG_ENABLE_OBJC_ARC: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        CODE_SIGN_STYLE: Automatic
+        MARKETING_VERSION: "1.0"

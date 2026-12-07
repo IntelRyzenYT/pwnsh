@@ -1,0 +1,12 @@
+.DS_Store
+build/
+dist/
+*.xcodeproj/
+DerivedData/
+*.ipa
+*.xcuserstate
+*.xcuserdatad
+xcuserdata/
+.swiftpm/
+Pods/
+*.dSYM
