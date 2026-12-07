@@ -55,8 +55,8 @@ enum AccessResolver {
                     do {
                         handle = try fb.activate()
                         note = "\(resolved.primary.name) failed - using \(fb.name)"
-                    } catch {
-                        note = "\(resolved.primary.name): \(primaryError)"
+                    } catch let fbErr {
+                        note = "\(resolved.primary.name): \(primaryError) | \(fb.name): \(fbErr.localizedDescription)"
                     }
                 } else {
                     note = "\(resolved.primary.name): \(primaryError)"
