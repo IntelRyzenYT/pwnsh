@@ -26,7 +26,7 @@ pwnsh integrates published open-source exploits that trick iOS into granting san
 ### Features
 
 - tabbed terminal with inline prompt and hardware keyboard support
-- worse_query and bad_query sandbox escapes for accessing /var/mobile and app containers
+- worse_query and bad_query sandbox escapes for accessing certain system locations and app containers
 - jailbreak detection for full filesystem access on jailbroken devices
 - ssh client built in (password auth, interactive PTY)
 - fastfetch / neofetch system info
