@@ -35,18 +35,25 @@ enum AccessResolver {
             let level = mha ? max(forced.accessLevel, .allContainers) : forced.accessLevel
             resolved = ResolvedAccess(primary: forced, fallback: nil,
                                       effectiveLevel: level, mhaActive: mha)
-            home = "/var/mobile"
+            home = forced.id == "jailbreak" ? "/var/mobile" : NSHomeDirectory()
         } else if let auto = MethodRegistry.shared.resolve(for: version) {
             resolved = auto
-            home = "/var/mobile"
+            home = auto.primary.id == "jailbreak" ? "/var/mobile" : NSHomeDirectory()
         } else {
-            return .unsupported(version)
+            resolved = ResolvedAccess(primary: JailedMethod(), fallback: nil,
+                                      effectiveLevel: .sandboxed, mhaActive: false)
+            home = NSHomeDirectory()
         }
 
         var handle: FileHandle = PosixFileHandle()
         var note: String? = nil
+        let noExploitAvailable = MethodRegistry.shared.resolve(for: version) == nil
+            && AppSettings.shared.terminalMode != .normal
+            && AppSettings.shared.accessOverrideID == nil
 
-        if AppSettings.shared.terminalMode != .normal {
+        if noExploitAvailable {
+            note = "iOS \(version) is not supported by any exploit - running sandboxed"
+        } else if AppSettings.shared.terminalMode != .normal {
             do {
                 handle = try resolved.primary.activate()
             } catch {

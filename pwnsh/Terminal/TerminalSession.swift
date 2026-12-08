@@ -254,7 +254,18 @@ final class TerminalSession: ObservableObject, Identifiable, @unchecked Sendable
 
     private func appendRemoteOutput(_ text: String) {
         DispatchQueue.main.async { [weak self] in
-            self?.appendOutput(text)
+            guard let self, !text.isEmpty else { return }
+            if let last = self.blocks.last, last.kind == .output,
+               self.interactiveSSH != nil {
+                let merged = last.text + text
+                self.blocks[self.blocks.count - 1] =
+                    TerminalBlock(id: last.id, kind: .output, text: merged, prompt: nil)
+            } else {
+                self.blocks.append(TerminalBlock(kind: .output, text: text, prompt: nil))
+            }
+            if self.blocks.count > 1000 {
+                self.blocks.removeFirst(self.blocks.count - 1000)
+            }
         }
     }
 

@@ -135,12 +135,27 @@ enum ANSIRenderer {
         }
 
         while i < s.endIndex {
-            if s[i] == "\u{001B}", s.index(after: i) < s.endIndex,
-               s[s.index(after: i)] == "[" {
+            guard s[i] == "\u{001B}" else {
+                let ch = s[i]
+                if ch != "\u{07}" && ch != "\u{0E}" && ch != "\u{0F}" {
+                    buffer.append(ch)
+                }
+                i = s.index(after: i)
+                continue
+            }
+
+            let next = s.index(after: i)
+            guard next < s.endIndex else { i = next; continue }
+
+            switch s[next] {
+            case "[":
                 flush()
-                var j = s.index(i, offsetBy: 2)
+                var j = s.index(next, offsetBy: 1)
                 var codeStr = ""
-                while j < s.endIndex && !s[j].isLetter { codeStr.append(s[j]); j = s.index(after: j) }
+                while j < s.endIndex && !s[j].isLetter {
+                    codeStr.append(s[j])
+                    j = s.index(after: j)
+                }
                 let final = j < s.endIndex ? s[j] : "m"
                 if j < s.endIndex { j = s.index(after: j) }
                 i = j
@@ -151,9 +166,27 @@ enum ANSIRenderer {
                                underline: &underline, strikethrough: &strikethrough,
                                inverse: &inverse)
                 }
-            } else {
-                buffer.append(s[i])
-                i = s.index(after: i)
+
+            case "]":
+                flush()
+                var j = s.index(next, offsetBy: 1)
+                while j < s.endIndex {
+                    if s[j] == "\u{07}" { j = s.index(after: j); break }
+                    if s[j] == "\u{001B}" {
+                        let k = s.index(after: j)
+                        if k < s.endIndex && s[k] == "\\" {
+                            j = s.index(after: k); break
+                        }
+                    }
+                    j = s.index(after: j)
+                }
+                i = j
+
+            case "(", ")", "*", "+":
+                i = s.index(next, offsetBy: min(2, s.distance(from: next, to: s.endIndex)))
+
+            default:
+                i = s.index(after: next)
             }
         }
         flush()

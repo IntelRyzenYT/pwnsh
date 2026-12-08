@@ -17,7 +17,7 @@ pwnsh integrates published open-source exploits that trick iOS into granting san
 | method | type | iOS range | status |
 |--------|------|-----------|--------|
 | worse_query | symlink redirect via containermanagerd | 26.0 - 27.2 | working |
-| bad_query | path traversal via containermanagerd | 26.0 - 27.0 | working |
+| bad_query | path traversal via containermanagerd | 26.0 - 26.6.1 | working |
 | jailbreak | detects existing jailbreak for root | ≤18, 26.0-26.0.1 | working |
 | App Intents traversal | read-only path traversal (CVE-2026-28995) | 26.0 - 26.4 | coming soon |
 | MobileHouseArrest | signing identity trick | 26.0 - 27.0 | coming soon |

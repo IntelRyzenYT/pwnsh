@@ -12,7 +12,7 @@ enum NavigationCommands {
     static func cd(_ ctx: CommandContext) -> CommandResult {
         let (_, positionals) = ctx.partition()
         let target = positionals.first.map { ctx.resolve($0) }
-            ?? (ctx.env.get("HOME") ?? "/var/mobile")
+            ?? (ctx.env.get("HOME") ?? "/")
 
         guard ctx.handle.fileExists(at: target) else {
             return .error("cd: \(positionals.first ?? target): No such file or directory")
@@ -64,7 +64,8 @@ enum NavigationCommands {
 
         if !fileItems.isEmpty {
             out += renderListing(fileItems, long: long, human: human,
-                                 classify: classify, onePerLine: onePerLine, ctx: ctx)
+                                 classify: classify, onePerLine: onePerLine, ctx: ctx,
+                                 parentDir: "")
         }
 
         let multiple = (dirs.count + (fileItems.isEmpty ? 0 : 1)) > 1
@@ -99,7 +100,8 @@ enum NavigationCommands {
 
         let visible = showAll ? items : items.filter { !$0.isHidden }
         out += renderListing(visible, long: long, human: human,
-                             classify: classify, onePerLine: onePerLine, ctx: ctx)
+                             classify: classify, onePerLine: onePerLine, ctx: ctx,
+                             parentDir: dir)
 
         if recursive {
             for item in visible where item.isDirectory && !item.isSymlink {
@@ -112,9 +114,34 @@ enum NavigationCommands {
         return out
     }
 
+    private static let containerRoots: Set<String> = [
+        "/var/mobile/Containers/Data/Application",
+        "/var/mobile/Containers/Shared/AppGroup",
+        "/var/mobile/Containers/Data/PluginKitPlugin",
+        "/var/mobile/Containers/Data/InternalDaemon",
+        "/var/containers/Data/System",
+        "/var/containers/Shared/SystemGroup"
+    ]
+
+    private static func containerLabel(for item: FileItem, parentDir: String,
+                                       ctx: CommandContext) -> String? {
+        guard item.isDirectory, containerRoots.contains(parentDir) else { return nil }
+        let metaPath = (item.path as NSString).appendingPathComponent(
+            ".com.apple.mobile_container_manager.metadata.plist")
+        guard ctx.handle.fileExists(at: metaPath),
+              let data = try? ctx.handle.readFile(at: metaPath),
+              let plist = try? PropertyListSerialization.propertyList(
+                  from: data, format: nil) as? [String: Any] else { return nil }
+        let bundleID = (plist["MCMMetadataIdentifier"] as? String) ?? (plist["identifier"] as? String)
+        let displayName = (plist["MCMMetadataDisplayName"] as? String) ?? (plist["displayName"] as? String)
+        guard let bid = bundleID else { return nil }
+        if let dn = displayName { return "\(bid) (\(dn))" }
+        return bid
+    }
+
     private static func renderListing(_ items: [FileItem], long: Bool, human: Bool,
                                       classify: Bool, onePerLine: Bool,
-                                      ctx: CommandContext) -> String {
+                                      ctx: CommandContext, parentDir: String = "") -> String {
         guard !items.isEmpty else { return "" }
 
         if long {
@@ -127,7 +154,11 @@ enum NavigationCommands {
                 let perms = Formatters.permissionString(type: item.type, mode: item.posixPermissions)
                 let date = Formatters.lsDate(item.modificationDate)
                 var name = ctx.colorize ? ANSI.colorize(item.name, type: item.type) : item.name
-                if item.isSymlink, let dest = item.symlinkDestination {
+                if let label = containerLabel(for: item, parentDir: parentDir, ctx: ctx) {
+                    let arrow = ctx.colorize ? ANSI.color(ANSI.gray, " → ") : " → "
+                    let labelStr = ctx.colorize ? ANSI.color(ANSI.cyan, label) : label
+                    name += arrow + labelStr
+                } else if item.isSymlink, let dest = item.symlinkDestination {
                     name += " -> \(dest)"
                 } else if classify {
                     name += item.type.indicator
@@ -139,7 +170,13 @@ enum NavigationCommands {
 
         let names = items.map { item -> String in
             var n = ctx.colorize ? ANSI.colorize(item.name, type: item.type) : item.name
-            if classify { n += item.type.indicator }
+            if let label = containerLabel(for: item, parentDir: parentDir, ctx: ctx) {
+                let arrow = ctx.colorize ? ANSI.color(ANSI.gray, " → ") : " → "
+                let labelStr = ctx.colorize ? ANSI.color(ANSI.cyan, label) : label
+                n += arrow + labelStr
+            } else if classify {
+                n += item.type.indicator
+            }
             return n
         }
         if onePerLine {

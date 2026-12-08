@@ -18,9 +18,16 @@ struct WorseQueryMethod: AccessMethod {
         "read-write sandbox extension for the target path, consumed via " +
         "sandbox_extension_consume()."
 
-    var accessLevel: AccessLevel {
-        IOSVersion.current().major >= 27 ? .varMobile : .appContainers
-    }
+    let accessLevel: AccessLevel = .appContainers
+
+    private static let containerPaths: [String] = [
+        "/var/mobile/Containers/Data/Application",
+        "/var/mobile/Containers/Shared/AppGroup",
+        "/var/mobile/Containers/Data/InternalDaemon",
+        "/var/mobile/Containers/Data/PluginKitPlugin",
+        "/var/containers/Data/System",
+        "/var/containers/Shared/SystemGroup"
+    ]
 
     func activate() throws -> FileHandle {
         let version = IOSVersion.current()
@@ -32,19 +39,34 @@ struct WorseQueryMethod: AccessMethod {
             throw AccessError.activationFailed("no app group in profile")
         }
 
-        let attempts: [(Bool, Bool)] = [
-            (version.major == 26, false),
-            (version.major != 26, false),
-            (version.major == 26, true),
-            (version.major != 26, true),
-        ]
+        let altFlags = version.major == 26
 
         var lastError: Int64 = 0
-        for (altFlags, createDir) in attempts {
-            let handle = worse_query("/var/mobile", group, altFlags, createDir)
-            if handle >= 0 { return PosixFileHandle() }
-            lastError = handle
-            if handle == -1 || handle == -2 { break }
+        var acquired = 0
+        for path in Self.containerPaths {
+            let handle = worse_query(path, group, altFlags, true)
+            if handle >= 0 {
+                acquired += 1
+            } else if handle != -255 {
+                lastError = handle
+                if handle == -1 || handle == -2 { break }
+            }
+        }
+
+        if acquired > 0 { return PosixFileHandle() }
+
+        if lastError == 0 && acquired == 0 {
+            let flipped = !altFlags
+            for path in Self.containerPaths {
+                let handle = worse_query(path, group, flipped, true)
+                if handle >= 0 {
+                    acquired += 1
+                } else if handle != -255 {
+                    lastError = handle
+                    if handle == -1 || handle == -2 { break }
+                }
+            }
+            if acquired > 0 { return PosixFileHandle() }
         }
 
         let detail: String
