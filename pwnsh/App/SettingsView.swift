@@ -12,7 +12,7 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 themeSection
-                sizeSection
+                fontSection
                 iconSection
                 modeSection
                 accessSection
@@ -66,9 +66,9 @@ struct SettingsView: View {
             .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(.white.opacity(0.12)))
     }
     
-    private var sizeSection: some View {
-        Section("Size") {
-            Stepper("Font Size: \(settings.terminalTextSize)", value: $settings.terminalTextSize, in: 8...18)
+    private var fontSection: some View {
+        Section("Terminal Font") {
+            Stepper("Font Size: \(settings.terminalTextSize)", value: $settings.terminalTextSize, in: 8...32)
         }
     }
 
